@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="inicio_fondo">#FFF9D0</color>
+    <color name="inicio_texto">#201B16</color>
+    <color name="inicio_secundario">#555555</color>
+    <color name="inicio_boton">#F5BC57</color>
+    <color name="inicio_tarjeta">#C65A3E</color>
+    <color name="inicio_menu_texto">#332B20</color>
+    <color name="inicio_menu_seleccion">#542900</color>
+</resources>

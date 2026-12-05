@@ -139,6 +139,17 @@
             app:backgroundTint="@null"
             app:tint="@null" />
 
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnTwitter"
+            android:layout_width="220dp"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_twitter"
+            android:text="@string/iniciar_twitter"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp" />
+
     </LinearLayout>
     </ScrollView>
 

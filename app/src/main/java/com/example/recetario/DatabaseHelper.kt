@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.example.recetario.model.RecetaFavorita
 
 class DatabaseHelper(context : Context) : SQLiteOpenHelper(
 
@@ -156,22 +157,34 @@ class DatabaseHelper(context : Context) : SQLiteOpenHelper(
 
     }
 
+    fun obtenerRecetasFavoritas() : List<RecetaFavorita>{
+        val listaFavoritos = mutableListOf<RecetaFavorita>()
+        val db = readableDatabase
 
+        val query_sql = """
+            
+            SELECT * FROM $TABLE_FAVORITOS ORDER BY $COL_ID_FAVORITO DESC
+            
+        """.trimIndent()
 
+        val cursor = db.rawQuery(query_sql,null)
 
-    fun obtenerRecetasFavoritas(): List<com.example.recetario.model.Meal> {
-        val recetas = mutableListOf<com.example.recetario.model.Meal>()
-        readableDatabase.query(TABLE_FAVORITOS,
-            arrayOf(COL_ID_RECETA, COL_NOMBRE_RECETA, COL_IMAGEN_RECETA),
-            null, null, null, null, "$COL_ID_FAVORITO DESC").use { cursor ->
-            while (cursor.moveToNext()) {
-                recetas.add(com.example.recetario.model.Meal(
-                    idMeal = cursor.getLong(0).toString(),
-                    strMeal = cursor.getString(1),
-                    strMealThumb = cursor.getString(2)
-                ))
-            }
+        if(cursor.moveToFirst()){
+
+            do {
+
+                val receta = RecetaFavorita(
+                    idReceta = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID_RECETA)),
+                    nombre = cursor.getString(cursor.getColumnIndexOrThrow(COL_NOMBRE_RECETA)) ?: "Sin Nombre",
+                    imagen = cursor.getString(cursor.getColumnIndexOrThrow(COL_IMAGEN_RECETA)) ?: ""
+                )
+
+                listaFavoritos.add(receta)
+
+            }while (cursor.moveToNext())
         }
-        return recetas
+
+        cursor.close()
+        return listaFavoritos
     }
 }

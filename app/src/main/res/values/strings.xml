@@ -38,4 +38,36 @@
     <string name="menu_salir">Cerrar sesión</string>
     <string name="sin_guardados">Todavía no tienes recetas guardadas. Abre una receta y pulsa el corazón para añadirla aquí.</string>
     <string name="sesion_cerrada">Sesión cerrada</string>
+    <string name="notificaciones">Notificaciones</string>
+    <string name="canal_notificaciones">Notificaciones generales</string>
+    <string name="descripcion_canal_notificaciones">Avisos al guardar recetas como favoritas en QueComer</string>
+    <string name="notificacion_receta_guardada">La receta %1$s se guardó en favoritos.</string>
+    <string name="descripcion_notificaciones">Recibe avisos al guardar recetas como favoritas. Toca el aviso para abrir la receta guardada.</string>
+    <string name="avisos_favoritos">Avisos de favoritos</string>
+    <string name="notificaciones_activadas">Los avisos están activados.</string>
+    <string name="notificaciones_desactivadas">Los avisos están desactivados. Puedes seguir guardando recetas.</string>
+    <string name="notificaciones_bloqueadas">Android tiene bloqueados los avisos. Autoriza el permiso o habilita las notificaciones en Ajustes de Android.</string>
+    <string name="autorizar_notificaciones">Autorizar notificaciones</string>
+    <string name="ajustes_notificaciones">Abrir ajustes de Android</string>
+    <string name="volver_perfil">Volver al perfil</string>
+    <string name="permiso_notificaciones_denegado">Tus cambios se guardaron. Para recibir avisos, habilita el permiso en Perfil → Notificaciones.</string>
+    <string name="titulo_favoritos">Mis recetas favoritas</string>
+    <string name="quitar_receta_favorita">Quitar %1$s de favoritos</string>
+    <string name="confirmar_quitar_favorito">¿Quieres quitar %1$s de tus favoritos?</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="volver">Volver</string>
+    <string name="error_cargar_favoritos">No se pudieron cargar tus favoritos. Inténtalo de nuevo.</string>
+    <plurals name="cantidad_favoritos">
+        <item quantity="one">%1$d receta guardada</item>
+        <item quantity="other">%1$d recetas guardadas</item>
+    </plurals>
+    <string name="iniciar_twitter">Entrar con Twitter / X</string>
+    <string name="bienvenida_twitter">Bienvenido con Twitter</string>
+    <string name="twitter_cancelado">Se canceló el inicio con Twitter.</string>
+    <string name="twitter_no_habilitado">Twitter no está habilitado en Firebase. Revisa la configuración del proveedor.</string>
+    <string name="twitter_otro_proveedor">Este correo ya utiliza otro proveedor. Inicia sesión con el método que usaste al registrarte.</string>
+    <string name="twitter_sin_red">Revisa tu conexión e intenta entrar con Twitter otra vez.</string>
+    <string name="error_twitter">No se pudo iniciar con Twitter. Revisa tu conexión y la configuración de Firebase y X.</string>
+    <string name="modo_sensor_luz">La apariencia cambia automáticamente con la luz del ambiente.</string>
+    <string name="sin_sensor_luz">Este dispositivo no tiene sensor de luz. Se usa la apariencia del sistema.</string>
 </resources>

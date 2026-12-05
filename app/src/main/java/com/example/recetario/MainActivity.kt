@@ -1,6 +1,7 @@
 package com.example.recetario
 
 import android.content.Intent
+import androidx.activity.viewModels
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
@@ -36,6 +37,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var credentialManager: CredentialManager
     private lateinit var btnGoogle: ImageButton
     private var conectandoGoogle = false
+    private lateinit var btnTwitter: Button
+    private var conectandoTwitter = false
+    private val twitterLogin: TwitterLoginViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +62,24 @@ class MainActivity : AppCompatActivity() {
         credentialManager = CredentialManager.create(this)
         btnGoogle = findViewById(R.id.btnGoogle)
         btnGoogle.setOnClickListener { iniciarSesionGoogle() }
+        btnTwitter = findViewById(R.id.btnTwitter)
+        btnTwitter.setOnClickListener { iniciarSesionTwitter() }
+        twitterLogin.estado.observe(this) { estado ->
+            conectandoTwitter = estado == TwitterLoginViewModel.Estado.CONECTANDO
+            actualizarBotones()
+            when (estado) {
+                TwitterLoginViewModel.Estado.COMPLETADO -> {
+                    Toast.makeText(this, R.string.bienvenida_twitter, Toast.LENGTH_SHORT).show()
+                    abrirInicio()
+                }
+                TwitterLoginViewModel.Estado.ERROR -> {
+                    Toast.makeText(this, R.string.error_twitter_servicio, Toast.LENGTH_LONG).show()
+                    twitterLogin.limpiarResultado()
+                }
+                else -> Unit
+            }
+        }
+        recibirTwitter(intent)
 
         //CREAR EVENTO PARA INICIAR SESION
         btnIniciar.setOnClickListener {
@@ -74,12 +96,48 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (auth.currentUser != null) abrirInicio()
+        if (auth.currentUser != null) {
+            abrirInicio()
+        }
+    }
+
+    private fun iniciarSesionTwitter() {
+        if (conectandoGoogle || conectandoTwitter) return
+        if (!resources.getBoolean(R.bool.twitter_servicio_activo)) {
+            Toast.makeText(this, R.string.twitter_servicio_pendiente, Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            val url = TwitterOAuth(this).crearSolicitud()
+            startActivity(Intent(Intent.ACTION_VIEW, url))
+        } catch (_: android.content.ActivityNotFoundException) {
+            TwitterOAuth(this).cancelar()
+            Toast.makeText(this, R.string.twitter_sin_navegador, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recibirTwitter(intent)
+    }
+
+    private fun recibirTwitter(inicio: Intent) {
+        val uri = inicio.data ?: return
+        if (!TwitterOAuth.esRetorno(uri)) return
+        inicio.data = null // No volver a canjear el código al recrear la pantalla.
+        if (conectandoGoogle || twitterLogin.conectando()) return
+        try {
+            val credencial = TwitterOAuth(this).recibir(uri)
+            twitterLogin.iniciar(getString(R.string.twitter_servicio_url), credencial)
+        } catch (_: IllegalArgumentException) {
+            Toast.makeText(this, R.string.twitter_retorno_invalido, Toast.LENGTH_LONG).show()
+        }
     }
 
     // El botón pide a Google una credencial y Firebase valida su ID token.
     private fun iniciarSesionGoogle() {
-        if (conectandoGoogle) return
+        if (conectandoGoogle || conectandoTwitter) return
         mostrarCargaGoogle(true)
         val inicioGoogle = GetSignInWithGoogleOption.Builder(
             getString(R.string.default_web_client_id)
@@ -134,9 +192,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun mostrarCargaGoogle(cargando: Boolean) {
         conectandoGoogle = cargando
-        btnGoogle.isEnabled = !cargando
-        btnIniciar.isEnabled = !cargando
-        findViewById<Button>(R.id.btnRegistrarse).isEnabled = !cargando
+        actualizarBotones()
+    }
+
+    private fun actualizarBotones() {
+        val disponible = !conectandoGoogle && !conectandoTwitter
+        btnGoogle.isEnabled = disponible
+        btnTwitter.isEnabled = disponible
+        btnIniciar.isEnabled = disponible
+        findViewById<Button>(R.id.btnRegistrarse).isEnabled = disponible
     }
 
     private fun mostrarErrorGoogle(mensaje: Int) {

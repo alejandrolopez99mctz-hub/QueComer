@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identificador público del cliente nativo, no es una clave secreta. -->
+    <string name="twitter_client_id" translatable="false">b3RLOWp1R1lrb3RlOHVGTmlHT3Y6MTpjaQ</string>
+    <string name="twitter_servicio_url" translatable="false">https://us-central1-quecomer-f7977.cloudfunctions.net/twitterLogin</string>
+    <!-- Cambiar solamente después de desplegar el servicio real y sus permisos. -->
+    <bool name="twitter_servicio_activo">false</bool>
+    <string name="twitter_servicio_pendiente">Falta activar el servicio de acceso con X.</string>
+    <string name="twitter_sin_navegador">Necesitas un navegador para acceder con X.</string>
+    <string name="twitter_retorno_invalido">Acceso cancelado o solicitud vencida. Vuelve a pulsar Twitter / X.</string>
+    <string name="error_twitter_servicio">No se pudo conectar X con Firebase. Inténtalo de nuevo más tarde.</string>
+</resources>

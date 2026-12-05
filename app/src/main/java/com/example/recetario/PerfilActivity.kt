@@ -25,6 +25,12 @@ class PerfilActivity : AppCompatActivity() {
         setContentView(R.layout.activity_perfil)
 
         val btnCerrarSesion = findViewById<Button>(R.id.btnCerrarSesion)
+        findViewById<Button>(R.id.btnFavoritos).setOnClickListener {
+            startActivity(Intent(this, FavoritesActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnNotificaciones).setOnClickListener {
+            startActivity(Intent(this, NotificacionesActivity::class.java))
+        }
         val auth = FirebaseAuth.getInstance()
         auth.currentUser?.let { usuario ->
             findViewById<TextView>(R.id.tvUsuario).apply {

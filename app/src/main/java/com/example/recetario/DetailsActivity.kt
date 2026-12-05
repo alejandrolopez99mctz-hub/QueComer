@@ -1,5 +1,7 @@
 package com.example.recetario
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -9,6 +11,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,6 +37,21 @@ class DetailsActivity : AppCompatActivity() {
     private lateinit var btnFavorito: ImageButton
     private var recetaFavorita = false
     private var llamadaDetalle: Call<MealResponse>? = null
+    private var avisoPendiente: Bundle? = null
+    private val permisoNotificaciones = registerForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        val aviso = avisoPendiente
+        avisoPendiente = null
+        if (concedido && aviso != null) {
+            val id = aviso.getString(EXTRA_ID_RECETA).orEmpty()
+            if (id.toLongOrNull()?.let { dbHelper.existeRecetaFavorita(it) } == true) {
+                Notificaciones.mostrarRecetaGuardada(this, id,
+                    aviso.getString(EXTRA_NOMBRE_RECETA).orEmpty(),
+                    aviso.getString(EXTRA_IMAGEN_RECETA).orEmpty())
+            }
+        } else if (!concedido) {
+            Toast.makeText(this, R.string.permiso_notificaciones_denegado, Toast.LENGTH_LONG).show()
+        }
+    }
 
     private lateinit var dbHelper : DatabaseHelper
 
@@ -52,6 +70,8 @@ class DetailsActivity : AppCompatActivity() {
         contenido = findViewById(R.id.contenidoDetalle)
 
         dbHelper = DatabaseHelper(this)
+        avisoPendiente = savedInstanceState?.getBundle("aviso_pendiente")
+        Notificaciones.crearCanal(this)
 
         btnFavorito = findViewById(R.id.btnFavorito)
         findViewById<Button>(R.id.btnVolverRecetas).setOnClickListener { finish() }
@@ -90,9 +110,32 @@ class DetailsActivity : AppCompatActivity() {
                 else getString(if (eraFavorita) R.string.receta_eliminada_favoritos
                     else R.string.receta_agregada_favoritos, nombre)
             Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+            if (correcto && recetaFavorita && !eraFavorita) {
+                notificarFavorito(idReceta.toString(), nombre,
+                    intent.getStringExtra(EXTRA_IMAGEN_RECETA).orEmpty())
+            }
         }
         btnReintentar.setOnClickListener { cargarDetalle(id) }
         cargarDetalle(id)
+    }
+
+    private fun notificarFavorito(id: String, nombre: String, imagen: String) {
+        if (!Notificaciones.activadas(this)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Notificaciones.tienePermiso(this)) {
+            avisoPendiente = Bundle().apply {
+                putString(EXTRA_ID_RECETA, id)
+                putString(EXTRA_NOMBRE_RECETA, nombre)
+                putString(EXTRA_IMAGEN_RECETA, imagen)
+            }
+            permisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            Notificaciones.mostrarRecetaGuardada(this, id, nombre, imagen)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBundle("aviso_pendiente", avisoPendiente)
+        super.onSaveInstanceState(outState)
     }
 
     private fun actualizarFavorito() {

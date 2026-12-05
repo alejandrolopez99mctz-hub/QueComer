@@ -18,7 +18,7 @@ import java.io.File
 class BottomMenuTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
-    @Test fun favoritosAbrePantallaNegraVacia() {
+    @Test fun favoritosAbreListaDeRecetasGuardadas() {
         val monitor = instrumentation.addMonitor(FavoritesActivity::class.java.name, null, false)
         try {
             ActivityScenario.launch<HomeActivity>(Intent(instrumentation.targetContext, HomeActivity::class.java)).use { home ->
@@ -26,9 +26,8 @@ class BottomMenuTest {
                 val favoritos = instrumentation.waitForMonitorWithTimeout(monitor, 10000)
                 assertNotNull(favoritos)
                 instrumentation.runOnMainSync {
-                    val fondo = favoritos.findViewById<android.widget.FrameLayout>(R.id.favoritosVacio)
-                    assertEquals(0, fondo.childCount)
-                    assertEquals(android.graphics.Color.BLACK, (fondo.background as android.graphics.drawable.ColorDrawable).color)
+                    assertNotNull(favoritos.findViewById<LinearLayout>(R.id.contenedorFavoritos))
+                    assertTrue(favoritos.findViewById<TextView>(R.id.tvEstadoFavoritos).text.isNotBlank())
                     favoritos.finish()
                 }
             }

@@ -1,6 +1,11 @@
 package com.example.recetario
 
 import android.content.Intent
+import android.content.res.Configuration
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Bundle
 import android.widget.Toast
 import android.view.View
@@ -12,6 +17,7 @@ import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
@@ -29,7 +35,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : AppCompatActivity(), SensorEventListener {
+    private lateinit var sensorManager: SensorManager
+    private var sensorLuz: Sensor? = null
+    private var modoSensor = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
     private data class Pais(val boton: Int, val nombre: String, val area: String)
 
     // TheMealDB recibe el nombre de la cocina en inglés, no el país en español.
@@ -53,9 +62,18 @@ class HomeActivity : AppCompatActivity() {
     private var llamadaLista: Call<MealResponse>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        modoSensor = savedInstanceState?.getInt("modoSensor",
+            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        // Solo cambia esta pantalla, sin alterar las otras Activities.
+        delegate.localNightMode = modoSensor
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_home)
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+        sensorLuz = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
+        findViewById<TextView>(R.id.tvSensorLuz).setText(
+            if (sensorLuz == null) R.string.sin_sensor_luz else R.string.modo_sensor_luz
+        )
         tvEstado = findViewById(R.id.tvEstado)
         progreso = findViewById(R.id.progresoRecetas)
         btnReintentar = findViewById(R.id.btnReintentar)
@@ -194,8 +212,41 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("area", paisActual.area)
+        outState.putInt("modoSensor", modoSensor)
         super.onSaveInstanceState(outState)
     }
+
+    override fun onResume() {
+        super.onResume()
+        sensorLuz?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+    }
+
+    override fun onPause() {
+        sensorManager.unregisterListener(this)
+        super.onPause()
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        if (event.sensor.type != Sensor.TYPE_LIGHT) return
+        val lux = event.values[0]
+        // Dos límites evitan cambios continuos cuando la luz ronda los 10 lux.
+        val oscuroActual = resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val oscuro = when {
+            lux < 10f -> true
+            lux > 20f -> false
+            else -> oscuroActual
+        }
+        val nuevoModo = if (oscuro) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        if (modoSensor != nuevoModo) {
+            modoSensor = nuevoModo
+            delegate.localNightMode = nuevoModo
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { }
 
     override fun onDestroy() {
         llamadaLista?.cancel()

@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -15,12 +17,19 @@
         android:theme="@style/Theme.Recetario">
         <activity
             android:name=".MainActivity"
+            android:launchMode="singleTask"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.example.recetario" android:host="oauth" android:path="/x" />
             </intent-filter>
         </activity>
         <activity
@@ -34,6 +43,7 @@
             android:name=".PerfilActivity"
             android:exported="false" />
         <activity android:name=".FavoritesActivity" android:exported="false" />
+        <activity android:name=".NotificacionesActivity" android:exported="false" />
         <activity
             android:name=".DetailsActivity"
             android:exported="false" />

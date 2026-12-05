@@ -7,7 +7,7 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="#C65A3E"
+    app:cardBackgroundColor="@color/inicio_tarjeta"
     app:cardCornerRadius="20dp"
     app:cardElevation="4dp">
     <LinearLayout

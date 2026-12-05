@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp"
+    app:cardBackgroundColor="#C65A3E" app:cardCornerRadius="20dp" app:cardElevation="4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <ImageView android:id="@+id/imgFavorito" android:layout_width="match_parent" android:layout_height="180dp"
+            android:scaleType="centerCrop" android:contentDescription="@string/foto_receta" />
+        <TextView android:id="@+id/tvNombreFavorito" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:padding="16dp" android:textSize="20sp" android:textStyle="bold" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/btnVerFavorito" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp" android:text="@string/ver_receta" android:textAllCaps="false" />
+        <Button android:id="@+id/btnQuitarFavorito" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp" android:layout_marginBottom="12dp"
+            android:text="@string/quitar_favorito" android:textAllCaps="false" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>
